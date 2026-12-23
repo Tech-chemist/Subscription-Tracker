@@ -11,30 +11,26 @@ import arcJetMiddleware from "./middlewares/arcjet.middleware.js";
 
 const app = express();
 
-//In built middleWare
 app.use(express.json());
-app.use(express.urlencoded({extended:false}));
+app.use(express.urlencoded({ extended: false }));
 app.use(cookieParser());
+app.use(arcjetMiddleware);
 
-//arcjet middleware
-app.use(arcJetMiddleware); 
+app.use('/api/v1/auth', authRouter);
+app.use('/api/v1/users', userRouter);
+app.use('/api/v1/subscriptions', subscriptionRouter);
+app.use('/api/v1/workflows', workflowRouter);
 
-//Routes
-app.use('/api/v1/auth' , authRouter);
-app.use('/api/v1/users' , userRoute );
-app.use('/api/v1/subscription' , subscriptionRouter);
-
-
-//Custom middleWare
 app.use(errorMiddleware);
 
+app.get('/', (req, res) => {
+  res.send('Welcome to the Subscription Tracker API!');
+});
 
-app.get('/' , (req,res) => res.send("Welcome to my subscription tracker"));
+app.listen(PORT, async () => {
+  console.log(`Subscription Tracker API is running on http://localhost:${PORT}`);
 
-//console.clear(); 
-
-app.listen(PORT , async () => {
-  console.log(`Subscription tracker running on http://localhost:${PORT}`);
   await connectToDatabase();
 });
+
 export default app;

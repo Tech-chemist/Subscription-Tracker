@@ -3,7 +3,6 @@ import { DB_URL, NODE_ENV } from "../config/env.js";
 
 if(!DB_URL){
     throw new Error("Please define Mongo dB URI in environment variable in .env.<develop/production> ");
-    //throw new Error(`Please define Mongo dB URI in environment variable in .env.${NODE_ENV}.local `);
 }
 
 const connectToDatabase = async()=>{
