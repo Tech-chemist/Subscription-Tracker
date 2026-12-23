@@ -1,7 +1,7 @@
 import jwt from "jsonwebtoken";
 import {JWT_SECRET} from '../config/env.js';
 import User from '../models/user.model.js'
-// Change (err, req, res, next) to (req, res, next)
+
 const authorize = async (req, res, next) => {
     try {
         let token;
@@ -30,11 +30,9 @@ const authorize = async (req, res, next) => {
 
         req.user = user;
         
-        // Now 'next' will be a real function and this will work!
         next();
 
     } catch (error) {
-        // It's better to log the error for debugging
         console.error("Auth Middleware Error:", error.message);
         
         res.status(401).json({

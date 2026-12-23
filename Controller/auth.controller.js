@@ -3,15 +3,12 @@ import User from '../models/user.model.js'
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import { JWT_EXPIRES_IN, JWT_SECRET } from "../config/env.js";
-//what is a req body??
 
 
 export const signUp = async(req,res, next) => {
-    //Sign-up logic
     const session = await mongoose.startSession();
     session.startTransaction();
     try{
-        //Try to insert a new user
         const {name, email,password} = req.body;
         const existingUser = await User.findOne({email});
 
@@ -21,7 +18,6 @@ export const signUp = async(req,res, next) => {
             throw error;
         }        
 
-        //Hashing a password
         const salt = await bcrypt.genSalt(10);
         const hashedPassword = await bcrypt.hash(password , salt);
 
@@ -48,7 +44,6 @@ export const signUp = async(req,res, next) => {
 }
 
 export const signIn = async(req,res, next) => {
-    //Sign-in logic
     try{
         const {email , password} = req.body;
         const ourUser = await User.findOne({email});
@@ -82,10 +77,20 @@ export const signIn = async(req,res, next) => {
     next();
 }
 
-export const signOut = async(req,res, next) => {
-    //Sign-out logic
-    
+export const signOut = async (req, res, next) => {
+    try {
+        res.clearCookie("token", {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === "production",
+            sameSite: "strict"
+        });
 
+        res.status(200).json({
+            success: true,
+            message: "User signed out successfully"
+        });
 
-    next();
-}
+    } catch (err) {
+        next(err);
+    }
+};
